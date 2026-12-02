@@ -1,0 +1,8 @@
+{
+  "folders": [
+    { "name": "carrito_s3", "path": "carrito_s3" },
+    { "name": "guante_c3", "path": "guante_c3" },
+    { "name": "web", "path": "web" },
+    { "name": "common", "path": "common" }
+  ]
+}

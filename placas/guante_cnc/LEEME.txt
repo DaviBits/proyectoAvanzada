@@ -1,0 +1,82 @@
+SPIN BALL - PCB DEL GUANTE PARA CNC (Mach3) - UNA SOLA FRESA EN V
+====================================================================
+
+QUE CAMBIO RESPECTO AL DISENO ORIGINAL
+- Una sola cara: todo el cobre esta en B.Cu (lado de abajo). Los componentes van
+  arriba y se sueldan por abajo, como una placa THT normal. No hacen falta puentes.
+- Pistas de 0.8 mm. Separacion minima entre cobres distintos: 0.40 mm.
+- Pads de 2.0 mm, agujeros de 1.0 mm.
+- Los 6 vias de los cables se cambiaron por pads: J1 bateria (+, -),
+  J2 dedos (A, B, C, D) y J3 nuevo pad para el cable del pulgar junto a R1.
+- Placa recortada a 59.5 x 83 mm (antes 85.5 x 129) para que quede pegada al origen.
+- Se quito el texto "SPIN BALL" del cobre (ahora esta en serigrafia).
+- Conexiones verificadas contra el esquematico spinball_guante (sin cambios).
+
+HERRAMIENTA
+Todo esta calculado para UNA fresa en V. Como no se conoce el angulo, se
+supuso 60 grados con punta de 0.2 mm. Con eso, a Z -0.10 corta unos 0.32 mm.
+
+POR QUE LOS AGUJEROS SOLO SE MARCAN
+Una fresa en V que atraviesa la placa deja un cono: en la cara del cobre el
+agujero quedaria de mas de 2 mm y se comeria el pad. Por eso el archivo 2 solo
+hace una marca de 0.4 mm de profundidad (cono de ~0.7 mm) en el centro de
+cada pad. Despues taladras a mano (dremel, taladro o pin vise) con broca de
+0.8-1.0 mm siguiendo la marca; la marca centra la broca sola.
+Si consigues una broca recta de 1.0 mm, usa 2b_taladrado_broca_recta_OPCIONAL.nc.
+Los 2 agujeros M2 de la pantalla (no tienen cobre) si se cortan completos en circulo.
+
+ARCHIVOS (carpeta gcode)
+0_prueba_profundidad.nc        4 rayas de prueba en un pedazo sobrante
+1_aislamiento.nc               aisla las pistas, Z -0.10, 2 pasadas
+2_marcado_agujeros.nc          marca centros (Z -0.4) y corta los 2 M2
+2b_taladrado_broca_recta_OPCIONAL.nc   solo con broca recta de 1.0 mm
+3_contorno.nc                  corta la placa, Z -1.9 en pasos de 0.3, 4 pestanas
+vista_previa_cnc.png           asi debe verse en Mach3 (vista desde el cobre)
+Tambien: gerber\ (Gerber y Excellon), guante_cnc.kicad_pcb (KiCad 10),
+guante_cnc_cobre_espejo.pdf (cobre visto desde abajo).
+
+PASO 0: PRUEBA DE PROFUNDIDAD (muy recomendado)
+- En un pedazo de placa sobrante, pon X0 Y0 en su esquina y Z0 en el cobre.
+- Corre 0_prueba_profundidad.nc: hace 4 rayas de 10 mm a Z -0.05, -0.08,
+  -0.11 y -0.14 (de abajo hacia arriba).
+- Mide el ancho de cada raya (lupa, vernier o regla con foto del celular).
+- Elige la raya MAS SUPERFICIAL que si corto todo el cobre (se ve el
+  material amarillo/cafe, no cobre) y cuyo ancho sea de 0.40 mm o menos.
+- Si la buena fue -0.10 aprox, no cambies nada. Si fue otra, puedes:
+  a) Pasarme el valor y regenero los archivos, o
+  b) En Mach3 desplazar el cero Z (ej. si la buena fue -0.14, haz Z0 y
+     luego baja 0.04 y vuelve a poner Z0).
+- Si incluso la raya de -0.05 mide mas de 0.45 mm, la V es muy ancha:
+  avisame antes de fresar la placa buena.
+
+ANTES DE EMPEZAR
+- Placa virgen de una cara de al menos 64 x 87 mm (1.6 mm de grosor).
+- Pegala con COBRE HACIA ARRIBA con cinta doble cara sobre MDF de sacrificio.
+  El G-code ya esta en espejo para el lado del cobre.
+- Unidades mm, coordenadas absolutas. Solo G0/G1/G2, sin ciclos de taladrado.
+- X0 Y0 = esquina inferior izquierda de la placa virgen (la placa se corta
+  a 2 mm de ese borde; las pistas empiezan a ~5 mm). Z0 = superficie del cobre.
+
+ORDEN DE OPERACIONES (no despegues la placa entre pasos)
+1. 1_aislamiento.nc. Al terminar revisa: si algun tramo no corto el cobre,
+   baja Z0 0.03 mm y corre de nuevo el archivo completo (repasa solo).
+2. 2_marcado_agujeros.nc. Misma fresa, mismo cero.
+3. 3_contorno.nc. Misma fresa, mismo cero. Va despacio y en pasos cortos
+   para no romper la punta. Al final corta las 4 pestanas con cutter y lija.
+4. Fuera de la CNC: taladra a mano los agujeros marcados con broca de 0.8-1.0 mm.
+
+VELOCIDADES SUGERIDAS
+- Aislamiento 100 mm/min, bajada 30 mm/min, contorno 120 mm/min.
+- Husillo 10000-12000 rpm (si es manual, enciendelo antes de Cycle Start).
+- Primero corre cada archivo "en el aire" con Z0 unos mm arriba para ver el
+  recorrido en Mach3.
+
+DESPUES DE FRESAR
+- Con multimetro revisa que no haya corto entre pistas vecinas, sobre todo
+  3V3-GND, 5V-GND y los pines de la pantalla (zona de 0.4 mm). Si hay un
+  hilo de cobre, quitalo con cutter.
+- Lija suave el cobre (lija 600-1000) y suelda.
+
+REGENERAR
+scripts\gcode.py geo.json salida --angle 90 --tip 0.2 --iso-depth 0.08
+(requiere Python con shapely y matplotlib)

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin Ball · Banco de pruebas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Spin Ball <span>banco de pruebas</span></h1>
+  <div id="conexion" class="pill mal">desconectado</div>
+</header>
+
+<main>
+  <section class="card ancho" id="nodos">
+    <h2>Nodos</h2>
+    <div class="red">
+      <div class="nodo" id="nPc"><b>PC</b><small>navegador</small></div>
+      <div class="enlace" id="ePcS3"><span id="lat">-- ms</span></div>
+      <div class="nodo" id="nS3"><b>ESP32-S3</b><small id="s3info">carrito</small></div>
+      <div class="enlace" id="eS3G"><span id="gInfo">--</span></div>
+      <div class="nodo" id="nG"><b>ESP32-C3</b><small>guante</small></div>
+    </div>
+    <div class="fila">
+      <button id="btnPing">Ping 3 nodos</button>
+      <span id="pingRes" class="dato">PC → S3 → guante → S3 → PC: --</span>
+    </div>
+  </section>
+
+  <section class="card doble" id="camara">
+    <h2>Cámara <small id="camInfo">--</small></h2>
+    <div class="video"><img id="video" alt="Sin video"><div id="sinVideo">Video detenido</div></div>
+    <div class="fila">
+      <button id="btnVideo">Iniciar video</button>
+      <button id="btnFoto" class="sec">Foto</button>
+      <label>Resolución
+        <select id="camFs">
+          <option value="5">QVGA 320×240</option>
+          <option value="8" selected>VGA 640×480</option>
+          <option value="9">SVGA 800×600</option>
+          <option value="10">XGA 1024×768</option>
+          <option value="13">UXGA 1600×1200</option>
+        </select>
+      </label>
+      <label>Calidad <input id="camQ" type="range" min="6" max="40" value="12"></label>
+      <label class="chk"><input id="camV" type="checkbox" checked> Voltear</label>
+      <label class="chk"><input id="camH" type="checkbox"> Espejo</label>
+      <label>Brillo <input id="camB" type="range" min="-2" max="2" value="1"></label>
+    </div>
+  </section>
+
+  <section class="card" id="motores">
+    <h2>Motores <small id="motInfo">--</small></h2>
+    <div class="seg">
+      <button data-fuente="web" class="activo">Control web</button>
+      <button data-fuente="guante">Control guante</button>
+    </div>
+    <label class="slider">Motor A (izq.) <output id="oA">0</output>
+      <input id="mA" type="range" min="-255" max="255" value="0"></label>
+    <label class="slider">Motor B (der.) <output id="oB">0</output>
+      <input id="mB" type="range" min="-255" max="255" value="0"></label>
+    <div class="pad">
+      <span></span><button data-dir="f">▲</button><span></span>
+      <button data-dir="l">◀</button><button data-dir="s" class="stop">STOP</button><button data-dir="r">▶</button>
+      <span></span><button data-dir="b">▼</button><span></span>
+    </div>
+    <label class="slider">Potencia de botones <output id="oP">180</output>
+      <input id="pot" type="range" min="60" max="255" value="180"></label>
+    <button id="btnSeq" class="sec">Secuencia de prueba</button>
+    <div class="barras">
+      <div><span>A</span><div class="barra"><i id="bA"></i></div></div>
+      <div><span>B</span><div class="barra"><i id="bB"></i></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="guante">
+    <h2>Guante <small id="gEstado">sin enlace</small></h2>
+    <div class="dedos">
+      <div id="d0">Índice</div><div id="d1">Medio</div><div id="d2">Anular</div><div id="d3">Meñique</div>
+    </div>
+    <div class="kv">
+      <span>Estado</span><b id="gAv">--</b>
+      <span>Velocidad</span><b id="gVel">--</b>
+      <span>Giro</span><b id="gGiro">--</b>
+      <span>Pitch / Roll</span><b id="gPR">--</b>
+      <span>Paquetes/s</span><b id="gPps">--</b>
+      <span>RSSI</span><b id="gRssi">--</b>
+    </div>
+    <div class="giro"><i id="gBar"></i></div>
+  </section>
+
+  <section class="card" id="imu">
+    <h2>MPU6050 carrito <small id="imuOk">--</small></h2>
+    <canvas id="horizonte" width="220" height="140"></canvas>
+    <div class="kv">
+      <span>Pitch / Roll</span><b id="iPR">--</b>
+      <span>Accel (g)</span><b id="iA">--</b>
+      <span>Gyro (°/s)</span><b id="iG">--</b>
+      <span>|a| / temp</span><b id="iM">--</b>
+      <span>Levantado</span><b id="iLev">--</b>
+    </div>
+  </section>
+
+  <section class="card" id="audio">
+    <h2>DFPlayer <small id="dfOk">--</small></h2>
+    <div class="fila">
+      <button data-pista="1">0001 Avanzar</button>
+      <button data-pista="2">0002 Frenar</button>
+      <button data-pista="3">0003 Levantar</button>
+    </div>
+    <div class="fila">
+      <input id="pistaN" type="number" min="1" max="255" value="4">
+      <button id="btnPista" class="sec">Reproducir</button>
+      <button id="btnDfStop" class="sec">Detener</button>
+      <button id="btnDfInfo" class="sec">Contar archivos</button>
+    </div>
+    <label class="slider">Volumen <output id="oVol">20</output>
+      <input id="vol" type="range" min="0" max="30" value="20"></label>
+    <div class="kv">
+      <span>BUSY</span><b id="dfBusy">--</b>
+      <span>Archivos</span><b id="dfArch">--</b>
+      <span>Último evento</span><b id="dfEv">--</b>
+    </div>
+  </section>
+
+  <section class="card" id="ojos">
+    <h2>Ojos ILI9341</h2>
+    <div class="fila">
+      <button data-ojos="izq">Mirar izq.</button>
+      <button data-ojos="der">Mirar der.</button>
+      <button data-ojos="parpadeo">Parpadear</button>
+      <button data-ojos="feliz">Feliz</button>
+      <button data-ojos="sorpresa">Sorpresa</button>
+      <button data-ojos="enojado">Enojado</button>
+      <button data-ojos="auto" class="sec">Automático</button>
+      <button data-ojos="test" class="sec">Barras de color</button>
+    </div>
+  </section>
+
+  <section class="card" id="bateria">
+    <h2>Batería y sistema</h2>
+    <div class="bat"><b id="batV">--</b><div class="barra"><i id="batBar"></i></div><span id="batP">--</span></div>
+    <div class="kv">
+      <span>Uptime</span><b id="sUp">--</b>
+      <span>Heap libre</span><b id="sHeap">--</b>
+      <span>PSRAM libre</span><b id="sPsram">--</b>
+      <span>Clientes web</span><b id="sCli">--</b>
+    </div>
+  </section>
+
+  <section class="card ancho" id="registro">
+    <h2>Registro <button id="btnLimpiar" class="sec mini">Limpiar</button></h2>
+    <pre id="log"></pre>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
